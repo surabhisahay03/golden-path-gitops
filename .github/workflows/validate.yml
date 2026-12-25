@@ -50,10 +50,13 @@ jobs:
           scripts/install-tool.sh kubeconform
           scripts/install-tool.sh actionlint
           scripts/install-tool.sh zizmor
+          scripts/install-tool.sh kyverno
       - name: Render and validate every environment
         run: scripts/validate.sh
       - name: Prove that unsafe settings are rejected
         run: scripts/test-rejections.sh
+      - name: Test the image policies
+        run: kyverno test tests/policies
       - name: ShellCheck
         run: shellcheck scripts/*.sh
       - name: actionlint

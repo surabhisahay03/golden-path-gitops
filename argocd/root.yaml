@@ -13,7 +13,7 @@ spec:
     directory:
       recurse: true
       # An environment is active only if its folder is listed here.
-      include: "{projects/*.yaml,dev/*.yaml}"
+      include: "{projects/*.yaml,policies/*.yaml,dev/*.yaml}"
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
