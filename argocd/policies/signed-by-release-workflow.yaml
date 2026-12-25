@@ -5,8 +5,8 @@ kind: ImageValidatingPolicy
 metadata:
   name: signed-by-release-workflow
 spec:
-  validationActions: [Audit]
-  failurePolicy: Ignore
+  validationActions: [Deny]
+  failurePolicy: Fail
   matchConstraints:
     resourceRules:
       - apiGroups: [""]
