@@ -3,7 +3,7 @@ image:
   tag: main@sha256:d4421046c30fdf6a36f55a60f00d47f1c4c09eeccfbd6fa4951a20c06441fab0
 
 resources:
-  cpuRequest: 25m
+  cpuRequest: 20m
   memoryRequest: 64Mi
   memoryLimit: 128Mi
 
@@ -15,7 +15,7 @@ smokeTest:
       import os
       from urllib.request import urlopen
 
-      url = os.environ["SERVICE_URL"] + "/missing"
+      url = os.environ["SERVICE_URL"] + "/api/v1/greetings/Smoke"
       with urlopen(url, timeout=5) as response:
           body = response.read().decode()
       print(body)
