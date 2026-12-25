@@ -3,7 +3,7 @@ image:
   tag: main@sha256:d4421046c30fdf6a36f55a60f00d47f1c4c09eeccfbd6fa4951a20c06441fab0
 
 resources:
-  cpuRequest: 20m
+  cpuRequest: 25m
   memoryRequest: 64Mi
   memoryLimit: 128Mi
 
