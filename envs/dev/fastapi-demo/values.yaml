@@ -4,7 +4,7 @@ image:
 
 resources:
   cpuRequest: 20m
-  memoryRequest: 64Mi
+  memoryRequest: 72Mi
   memoryLimit: 128Mi
 
 smokeTest:
@@ -15,7 +15,7 @@ smokeTest:
       import os
       from urllib.request import urlopen
 
-      url = os.environ["SERVICE_URL"] + "/api/v1/greetings/Smoke"
+      url = os.environ["SERVICE_URL"] + "/security-test-missing-path"
       with urlopen(url, timeout=5) as response:
           body = response.read().decode()
       print(body)
