@@ -1,0 +1,23 @@
+# Not active: argocd/root.yaml does not include this environment.
+image:
+  repository: acrgitopsoxpeod.azurecr.io/releases/fastapi-demo
+  tag: main@sha256:c0909b703696ff1c3034f40d2e8d3307a9e4f79721d5c778d64bc7976c1eff74
+
+resources:
+  cpuRequest: 20m
+  memoryRequest: 64Mi
+  memoryLimit: 128Mi
+
+smokeTest:
+  command:
+    - python
+    - -c
+    - |
+      import os
+      from urllib.request import urlopen
+
+      url = os.environ["SERVICE_URL"] + "/api/v1/greetings/Smoke"
+      with urlopen(url, timeout=5) as response:
+          body = response.read().decode()
+      print(body)
+      assert "Hello, Smoke" in body
