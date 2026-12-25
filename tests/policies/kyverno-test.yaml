@@ -1,5 +1,4 @@
-# Offline tests. They cannot reach the registry, so signatures and provenance
-# are tested on the cluster. A policy that does not compile fails here.
+# Offline tests. scripts/test-signature-policy.sh tests signatures and provenance.
 apiVersion: cli.kyverno.io/v1alpha1
 kind: Test
 metadata:

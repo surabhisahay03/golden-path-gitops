@@ -31,10 +31,11 @@ provenance from the platform release workflow on `main`.
 scripts/validate.sh          # Lint, render and validate every environment
 scripts/test-rejections.sh   # Unsafe settings must be refused
 kyverno test tests/policies  # The image policies must refuse wrong images
+scripts/test-signature-policy.sh  # Signatures and provenance, with a local registry
 ```
 
-All run on each pull request. They need `helm`, `kubeconform` and `kyverno`, which
-`scripts/install-tool.sh` installs on Linux.
+All run on each pull request. `scripts/install-tool.sh` installs the tools
+that they need on Linux.
 
 ## Add an application
 

@@ -35,6 +35,11 @@ spec:
           insecureIgnoreTlog: true
           insecureIgnoreSCT: true
   attestations:
+    # verifyImageSignatures also accepts a signed SBOM or provenance as the
+    # signature, so the signature is required by its own type.
+    - name: signature
+      intoto:
+        type: https://sigstore.dev/cosign/sign/v1
     - name: provenance
       intoto:
         type: https://slsa.dev/provenance/v1
@@ -44,7 +49,7 @@ spec:
   validations:
     - expression: >-
         variables.images.all(image,
-        verifyImageSignatures(image, [attestors.platform]) > 0)
+        verifyAttestationSignatures(image, attestations.signature, [attestors.platform]) > 0)
       message: Every image needs a valid platform signature.
     - expression: >-
         variables.images.all(image,
