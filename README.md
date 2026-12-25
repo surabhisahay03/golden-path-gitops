@@ -15,7 +15,8 @@ Desired state of the cluster. Argo CD deploys what is on `main`.
 - An image must come from `releases/*` and is pinned by digest.
 - A smoke test runs after each deployment. If it fails, the sync is marked as
   failed. The new version is not rolled back.
-- Only the `dev` environment is active.
+- Only the `dev` environment is active. The values for `test` and `prod` are checked,
+  but `argocd/root.yaml` does not include these environments.
 
 ## Checks
 
@@ -32,3 +33,14 @@ Both run on each pull request. They need `helm` and `kubeconform`, which
 1. Create `envs/dev/APP/values.yaml`.
 2. Add the namespace and Application to `argocd/dev/APP.yaml`.
 3. Add the namespace to the destinations in `argocd/projects/apps-dev.yaml`.
+
+## Promote a release
+
+The same image moves from one environment to the next. It is not built again.
+
+1. Check that the release runs in the current environment and its smoke test passed.
+2. Copy the `tag` line, with its digest, to the values file of the next environment.
+3. Open a pull request with only this change. A person merges it.
+
+Image Updater changes `dev` only. The required check refuses its pull requests for
+other environments.
