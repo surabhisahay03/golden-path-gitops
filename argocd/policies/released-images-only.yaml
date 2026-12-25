@@ -1,0 +1,29 @@
+# Refuses every image that is not from releases/* or has no digest. Kyverno also
+# applies this to Deployments, Jobs and other pod controllers.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: released-images-only
+spec:
+  validationActions: [Audit]
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods, pods/ephemeralcontainers]
+  variables:
+    - name: images
+      expression: >-
+        (object.spec.containers
+        + object.spec.?initContainers.orValue([])
+        + object.spec.?ephemeralContainers.orValue([])).map(container, container.image)
+  validations:
+    - expression: variables.images.all(image, image.startsWith('acrgitopsoxpeod.azurecr.io/releases/'))
+      message: Images must come from acrgitopsoxpeod.azurecr.io/releases/.
+    - expression: variables.images.all(image, image.matches('@sha256:[0-9a-f]{64}$'))
+      message: Images must be pinned by digest.
+    # The signature policy does not check images that are mounted as volumes.
+    - expression: object.spec.?volumes.orValue([]).all(volume, !has(volume.image))
+      message: Image volumes are not allowed.

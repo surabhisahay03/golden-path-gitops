@@ -1,4 +1,5 @@
-# For the root Application only. It creates projects, Applications and namespaces.
+# For the root Application only. It creates projects, Applications, namespaces and
+# image policies.
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
@@ -13,6 +14,10 @@ spec:
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
+    - group: policies.kyverno.io
+      kind: ValidatingPolicy
+    - group: policies.kyverno.io
+      kind: ImageValidatingPolicy
   namespaceResourceWhitelist:
     - group: argoproj.io
       kind: AppProject

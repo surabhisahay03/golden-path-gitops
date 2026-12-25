@@ -21,6 +21,11 @@ case "$1" in
     url="https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz"
     sha="3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43"
     path_in_archive="zizmor" ;;
+  kyverno)
+    # The Kyverno version on the cluster.
+    url="https://github.com/kyverno/kyverno/releases/download/v1.20.0/kyverno-cli_v1.20.0_linux_x86_64.tar.gz"
+    sha="06b8f3ca7b5626473be8fb4d343ad54ab84e317142766f72420e7d44b80942e2"
+    path_in_archive="kyverno" ;;
   *)
     echo "Unknown tool: $1"
     exit 2 ;;

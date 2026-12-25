@@ -6,7 +6,7 @@ Desired state of the cluster. Argo CD deploys what is on `main`.
 |---|---|---|
 | `charts/web-service` | Standard chart for an HTTP service | Platform |
 | `envs/ENVIRONMENT/APP/values.yaml` | Settings and image digest of one application | Application team |
-| `argocd/` | AppProjects, Applications and namespaces | Platform |
+| `argocd/` | AppProjects, Applications, namespaces and image policies | Platform |
 
 ## Rules
 
@@ -18,14 +18,22 @@ Desired state of the cluster. Argo CD deploys what is on `main`.
 - Only the `dev` environment is active. The values for `test` and `prod` are checked,
   but `argocd/root.yaml` does not include these environments.
 
+## Image policies
+
+Kyverno applies `argocd/policies` to every namespace except `kube-system`,
+`kyverno`, `argocd` and `external-secrets`. Each main, init and ephemeral container
+needs an image from `releases/*` with a digest, a platform signature and signed
+provenance from the platform release workflow on `main`.
+
 ## Checks
 
 ```bash
 scripts/validate.sh          # Lint, render and validate every environment
 scripts/test-rejections.sh   # Unsafe settings must be refused
+kyverno test tests/policies  # The image policies must refuse wrong images
 ```
 
-Both run on each pull request. They need `helm` and `kubeconform`, which
+All run on each pull request. They need `helm`, `kubeconform` and `kyverno`, which
 `scripts/install-tool.sh` installs on Linux.
 
 ## Add an application

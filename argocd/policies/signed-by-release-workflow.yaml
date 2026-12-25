@@ -1,0 +1,62 @@
+# Requires our signature, and signed provenance from the platform release
+# workflow. A signature alone proves only that the key was used.
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: signed-by-release-workflow
+spec:
+  validationActions: [Audit]
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods, pods/ephemeralcontainers]
+  # The policy released-images-only refuses images from other registries.
+  matchImageReferences:
+    - glob: acrgitopsoxpeod.azurecr.io/*
+  validationConfigurations:
+    # By default Kyverno adds a digest to a tag. A tag must be refused instead.
+    mutateDigest: false
+  credentials:
+    providers: [azure]
+  attestors:
+    - name: platform
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEqOPpPx9lBJaMqDbNRbPHIhRRJOhH
+            3wR2UtY5a3G1xqsu4ZQzLmIAKz8nWA9so4SFnTdeLBNTz+cyiGgvEIdz2w==
+            -----END PUBLIC KEY-----
+        # Signing records are not sent to the public log.
+        ctlog:
+          insecureIgnoreTlog: true
+          insecureIgnoreSCT: true
+  attestations:
+    - name: provenance
+      intoto:
+        type: https://slsa.dev/provenance/v1
+  variables:
+    - name: images
+      expression: images.containers + images.initContainers + images.ephemeralContainers
+  validations:
+    - expression: >-
+        variables.images.all(image,
+        verifyImageSignatures(image, [attestors.platform]) > 0)
+      message: Every image needs a valid platform signature.
+    - expression: >-
+        variables.images.all(image,
+        verifyAttestationSignatures(image, attestations.provenance, [attestors.platform]) > 0)
+      message: Every image needs signed provenance.
+    - expression: >-
+        variables.images.all(image,
+        extractPayload(image, attestations.provenance).predicate.runDetails.builder.id
+        == 'https://github.com/surabhisahay03/golden-path-workflows/.github/workflows/release.yml@refs/tags/v1')
+      message: The provenance must name the platform release workflow at v1.
+    - expression: >-
+        variables.images.all(image,
+        extractPayload(image, attestations.provenance).predicate.buildDefinition.externalParameters.source.ref
+        == 'refs/heads/main')
+      message: The provenance must name the main branch.

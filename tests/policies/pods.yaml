@@ -1,0 +1,84 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: released
+  namespace: default
+spec:
+  containers:
+    - name: app
+      image: acrgitopsoxpeod.azurecr.io/releases/app:main@sha256:0000000000000000000000000000000000000000000000000000000000000000
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: candidate
+  namespace: default
+spec:
+  containers:
+    - name: app
+      image: acrgitopsoxpeod.azurecr.io/candidates/app@sha256:0000000000000000000000000000000000000000000000000000000000000000
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: public
+  namespace: default
+spec:
+  containers:
+    - name: app
+      image: docker.io/library/nginx@sha256:0000000000000000000000000000000000000000000000000000000000000000
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tag-only
+  namespace: default
+spec:
+  containers:
+    - name: app
+      image: acrgitopsoxpeod.azurecr.io/releases/app:main
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: public-init-container
+  namespace: default
+spec:
+  initContainers:
+    - name: init
+      image: docker.io/library/nginx@sha256:0000000000000000000000000000000000000000000000000000000000000000
+  containers:
+    - name: app
+      image: acrgitopsoxpeod.azurecr.io/releases/app:main@sha256:0000000000000000000000000000000000000000000000000000000000000000
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: image-volume
+  namespace: default
+spec:
+  volumes:
+    - name: data
+      image:
+        reference: docker.io/library/nginx@sha256:0000000000000000000000000000000000000000000000000000000000000000
+  containers:
+    - name: app
+      image: acrgitopsoxpeod.azurecr.io/releases/app:main@sha256:0000000000000000000000000000000000000000000000000000000000000000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: public
+  template:
+    metadata:
+      labels:
+        app: public
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/nginx@sha256:0000000000000000000000000000000000000000000000000000000000000000
