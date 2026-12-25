@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["image", "port", "healthPath", "resources", "smokeTest"],
+  "properties": {
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "tag"],
+      "properties": {
+        "repository": {
+          "description": "Only signed images from releases/*.",
+          "type": "string",
+          "pattern": "^acrgitopsoxpeod\\.azurecr\\.io/releases/[a-z0-9-]+$"
+        },
+        "tag": {
+          "description": "The digest decides which image runs. Image Updater adds the tag name.",
+          "type": "string",
+          "pattern": "^main@sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "port": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+    "healthPath": { "type": "string", "pattern": "^/" },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpuRequest", "memoryRequest", "memoryLimit"],
+      "properties": {
+        "cpuRequest": { "type": "string", "pattern": "^[0-9]+m$" },
+        "memoryRequest": { "type": "string", "pattern": "^[0-9]+Mi$" },
+        "memoryLimit": { "type": "string", "pattern": "^[0-9]+Mi$" }
+      }
+    },
+    "smokeTest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command"],
+      "properties": {
+        "command": {
+          "description": "Runs in the application image. SERVICE_URL holds the address of the Service.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

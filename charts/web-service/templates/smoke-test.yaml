@@ -1,0 +1,29 @@
+# Argo CD runs this Job after each sync, when the Deployment is healthy. If it
+# fails, Argo CD marks the sync as failed.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-smoke-test
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 120
+  template:
+    metadata:
+      labels:
+        {{- include "web-service.smokeTestLabels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      {{- include "web-service.podSecurity" . | nindent 6 }}
+      containers:
+        - name: smoke-test
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command:
+            {{- toYaml .Values.smokeTest.command | nindent 12 }}
+          env:
+            - name: SERVICE_URL
+              value: http://{{ .Release.Name }}
+          {{- include "web-service.resources" . | nindent 10 }}
+          {{- include "web-service.containerSecurity" . | nindent 10 }}

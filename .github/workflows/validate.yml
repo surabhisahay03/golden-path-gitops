@@ -1,0 +1,38 @@
+name: Validate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the tools
+        run: |
+          scripts/install-tool.sh helm
+          scripts/install-tool.sh kubeconform
+          scripts/install-tool.sh actionlint
+          scripts/install-tool.sh zizmor
+      - name: Render and validate every environment
+        run: scripts/validate.sh
+      - name: Prove that unsafe settings are rejected
+        run: scripts/test-rejections.sh
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
+      - name: actionlint
+        run: actionlint
+      - name: zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor .github

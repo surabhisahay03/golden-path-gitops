@@ -1,0 +1,23 @@
+# The only Application that is applied by hand. It creates everything else.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/surabhisahay03/golden-path-gitops.git
+    targetRevision: main
+    path: argocd
+    directory:
+      recurse: true
+      # An environment is active only if its folder is listed here.
+      include: "{projects/*.yaml,dev/*.yaml}"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

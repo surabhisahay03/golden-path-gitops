@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fastapi-demo-dev
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fastapi-demo-dev
+  namespace: argocd
+  finalizers:
+    # Deleting this Application also deletes its workload.
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: apps-dev
+  source:
+    repoURL: https://github.com/surabhisahay03/golden-path-gitops.git
+    targetRevision: main
+    path: charts/web-service
+    helm:
+      releaseName: fastapi-demo
+      valueFiles:
+        - /envs/dev/fastapi-demo/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: fastapi-demo-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

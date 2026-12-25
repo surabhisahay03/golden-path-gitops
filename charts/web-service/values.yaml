@@ -1,0 +1,4 @@
+# Defaults for all applications. The image, resources and smokeTest settings have
+# no default, so each application must set them. See values.schema.json.
+port: 8080
+healthPath: /healthz

@@ -1,0 +1,22 @@
+# Application workloads in dev. Only the kinds that charts/web-service creates
+# are allowed. No cluster-wide kinds are listed, so all of them are refused.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps-dev
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/surabhisahay03/golden-path-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: fastapi-demo-dev
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: networking.k8s.io
+      kind: NetworkPolicy
+    - group: batch
+      kind: Job
