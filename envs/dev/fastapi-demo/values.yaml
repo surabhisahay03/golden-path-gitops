@@ -1,6 +1,6 @@
 image:
   repository: acrgitopsoxpeod.azurecr.io/releases/fastapi-demo
-  tag: main@sha256:d4421046c30fdf6a36f55a60f00d47f1c4c09eeccfbd6fa4951a20c06441fab0
+  tag: main@sha256:17a6ff31d7b5951443d3dd55140a90f1a828b41bd40053c0fb9b7187b0d8b4b3
 
 resources:
   cpuRequest: 20m
