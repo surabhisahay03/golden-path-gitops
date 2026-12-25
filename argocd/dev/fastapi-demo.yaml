@@ -30,3 +30,7 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    retry:
+      # The smoke test retries by itself. The default of 5 would hide a failed
+      # deployment for several minutes.
+      limit: 1
