@@ -27,6 +27,8 @@ spec:
             updateStrategy: digest
             # The project hides Pods, so Argo CD does not report the running image.
             forceUpdate: true
+            # Paused after a rollback. Remove this when a fixed image is released.
+            ignoreTags: ["*"]
           manifestTargets:
             helm:
               tag: image.tag
