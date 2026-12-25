@@ -1,0 +1,32 @@
+# Opens a pull request when a new signed image is released. A person merges it.
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: fastapi-demo-dev
+  namespace: argocd
+spec:
+  imagesVerification:
+    cosignKey:
+      secretName: cosign-public-key
+      key: cosign.pub
+  applicationRefs:
+    - namePattern: fastapi-demo-dev
+      writeBackConfig:
+        method: git:secret:argocd/gitops-writer
+        gitConfig:
+          repository: https://github.com/surabhisahay03/golden-path-gitops.git
+          branch: main
+          writeBackTarget: helmvalues:/envs/dev/fastapi-demo/values.yaml
+          pullRequest:
+            github: {}
+      images:
+        - alias: app
+          # The release workflow moves this tag only after all checks passed.
+          imageName: acrgitopsoxpeod.azurecr.io/releases/fastapi-demo:main
+          commonUpdateSettings:
+            updateStrategy: digest
+            # The project hides Pods, so Argo CD does not report the running image.
+            forceUpdate: true
+          manifestTargets:
+            helm:
+              tag: image.tag
