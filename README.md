@@ -35,7 +35,7 @@ scripts/test-signature-policy.sh  # Signatures and provenance, with a local regi
 ```
 
 All run on each pull request. `scripts/install-tool.sh` installs the tools
-that they need on Linux.
+that they need on Linux. The [schemas](schemas/README.md) are part of this repository.
 
 ## Add an application
 
