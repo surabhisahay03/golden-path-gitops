@@ -5,7 +5,7 @@ image:
 resources:
   cpuRequest: 20m
   memoryRequest: 64Mi
-  memoryLimit: 128Mi
+  memoryLimit: 256Mi
 
 smokeTest:
   command:
