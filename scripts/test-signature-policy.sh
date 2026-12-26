@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests signed-by-release-workflow with signed images in a local registry. The
-# test policy is a copy that trusts a throwaway key and the local registry.
+# test policy is a copy that trusts a throwaway key and the local registry. Needs
+# kyverno, cosign, crane and yq. GitHub runners include yq.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -15,11 +16,10 @@ curl --silent --fail --retry 10 --retry-connrefused --retry-delay 1 "http://$reg
 
 export COSIGN_PASSWORD="throwaway"
 cosign generate-key-pair --output-key-prefix "$work/key" 2> /dev/null
-sed 's/^/            /' "$work/key.pub" > "$work/indented.pub"
-sed -e "s|acrgitopsoxpeod.azurecr.io|$registry|" \
-  -e "/BEGIN PUBLIC KEY/r $work/indented.pub" \
-  -e "/BEGIN PUBLIC KEY/,/END PUBLIC KEY/d" \
-  argocd/policies/signed-by-release-workflow.yaml > "$work/policy.yaml"
+registry_glob="$registry/*" key_file="$work/key.pub" yq '
+  .spec.matchImageReferences[0].glob = strenv(registry_glob) |
+  .spec.attestors[0].cosign.key.data = load_str(strenv(key_file))
+' argocd/policies/signed-by-release-workflow.yaml > "$work/policy.yaml"
 
 # Like the release workflow, this does not use the public signing log.
 echo '{"mediaType":"application/vnd.dev.sigstore.signingconfig.v0.2+json","rekorTlogConfig":{},"tsaConfig":{}}' > "$work/no-log.json"
