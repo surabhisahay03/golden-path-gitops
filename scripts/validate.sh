@@ -4,13 +4,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-raw="https://raw.githubusercontent.com"
-kubernetes_schemas="$raw/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}.json"
-custom_schemas="$raw/datreeio/CRDs-catalog/949aa8790a8382b195262b7b0655f7c91989fb62/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
-
+# The schemas are in this repository, so this check needs no download.
 check_schema() {
-  kubeconform -strict -summary -kubernetes-version 1.36.6 \
-    -schema-location "$kubernetes_schemas" -schema-location "$custom_schemas" "$@"
+  kubeconform -strict -summary \
+    -schema-location "schemas/kubernetes/{{.ResourceKind}}{{.KindSuffix}}.json" \
+    -schema-location "schemas/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" "$@"
 }
 
 for values in envs/*/*/values.yaml; do
