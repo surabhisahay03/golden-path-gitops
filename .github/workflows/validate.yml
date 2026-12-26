@@ -20,20 +20,24 @@ jobs:
           persist-credentials: false
           # HEAD is the merge commit and HEAD^1 is main.
           fetch-depth: 2
-      # Runs before any script from the pull request branch.
-      - name: Allow gitops-writer to change only an image digest in dev
-        if: github.event.pull_request.user.login == 'gitops-writer-surabhisahay03[bot]'
+      # Runs before any script from the pull request branch. The rules let
+      # gitops-writer push only to image-updater-* branches, so the branch name
+      # still starts this check if the app name here is wrong.
+      - name: Allow an image update to change only the digest in dev
+        if: >-
+          startsWith(github.head_ref, 'image-updater-') ||
+          github.event.pull_request.user.login == 'gitops-writer-surabhisahay03[bot]'
         run: |
           file="$(git diff --no-renames --name-only HEAD^1 HEAD)"
           if [[ ! "$file" =~ ^envs/dev/[a-z0-9-]+/values\.yaml$ ]]; then
-            echo "::error::gitops-writer may change only one values file in envs/dev."
+            echo "::error::An image update may change only one values file in envs/dev."
             exit 1
           fi
 
           # The summary lists created and deleted files and changed file modes.
           summary="$(git diff --no-renames --summary HEAD^1 HEAD)"
           if [[ -n "$summary" ]]; then
-            echo "::error::gitops-writer may not create, delete or change the type of a file."
+            echo "::error::An image update may not create, delete or change the type of a file."
             exit 1
           fi
 
@@ -41,7 +45,7 @@ jobs:
           git show "HEAD^1:$file" | sed -E "$hide_digest" > "$RUNNER_TEMP/before"
           git show "HEAD:$file" | sed -E "$hide_digest" > "$RUNNER_TEMP/after"
           if ! diff "$RUNNER_TEMP/before" "$RUNNER_TEMP/after"; then
-            echo "::error::gitops-writer may change only the image digest."
+            echo "::error::An image update may change only the image digest."
             exit 1
           fi
       - name: Install the tools
