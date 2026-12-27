@@ -10,9 +10,9 @@
       "required": ["repository", "tag"],
       "properties": {
         "repository": {
-          "description": "Only signed images from releases/*.",
+          "description": "Only signed images from releases/*. authorize-release.sh in golden-path-workflows has the same rule for the name.",
           "type": "string",
-          "pattern": "^acrgitopsoxpeod\\.azurecr\\.io/releases/[a-z0-9-]+$"
+          "pattern": "^acrgitopsoxpeod\\.azurecr\\.io/releases/[a-z0-9]+(-[a-z0-9]+)*$"
         },
         "tag": {
           "description": "The digest decides which image runs. Image Updater adds the tag name.",
@@ -22,7 +22,11 @@
       }
     },
     "port": { "type": "integer", "minimum": 1024, "maximum": 65535 },
-    "healthPath": { "type": "string", "pattern": "^/" },
+    "healthPath": {
+      "description": "A plain URL path, without a query.",
+      "type": "string",
+      "pattern": "^/[A-Za-z0-9._~/-]*$"
+    },
     "resources": {
       "type": "object",
       "additionalProperties": false,
