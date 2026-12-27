@@ -25,7 +25,8 @@ Only `dev` is active. The values for `test` and `prod` are checked but not deplo
 
 ## Add an application
 
-1. Create `envs/dev/APP/values.yaml`.
+1. Create `envs/dev/APP/values.yaml`. `APP` has lowercase letters, digits and single
+   hyphens, like the repository name.
 2. Add the namespace and Application to `argocd/dev/APP.yaml`.
 3. Add the namespace to the destinations in `argocd/projects/apps-dev.yaml`.
 4. For update pull requests, copy `argocd/dev/fastapi-demo-image-updater.yaml` and change

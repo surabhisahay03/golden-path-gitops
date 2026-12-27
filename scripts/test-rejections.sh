@@ -38,3 +38,8 @@ expect_rejected "unsigned image path" --set image.repository=acrgitopsoxpeod.azu
 expect_rejected "another registry" --set image.repository=docker.io/releases/fastapi-demo
 expect_rejected "tag without a digest" --set image.tag=main
 expect_rejected "different tag name" --set "image.tag=latest@$digest"
+expect_rejected "application name with a dot" --set image.repository=acrgitopsoxpeod.azurecr.io/releases/fastapi.demo
+expect_rejected "application name that ends with a hyphen" --set image.repository=acrgitopsoxpeod.azurecr.io/releases/fastapi-
+expect_rejected "health path that adds a YAML field" --set-json 'healthPath="/healthz\n              host: other.example"'
+expect_rejected "health path with a comment" --set-json 'healthPath="/healthz #"'
+expect_rejected "health path with a query" --set 'healthPath=/healthz?a=b'

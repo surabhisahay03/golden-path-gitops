@@ -29,7 +29,7 @@ jobs:
           github.event.pull_request.user.login == 'gitops-writer-surabhisahay03[bot]'
         run: |
           file="$(git diff --no-renames --name-only HEAD^1 HEAD)"
-          if [[ ! "$file" =~ ^envs/dev/[a-z0-9-]+/values\.yaml$ ]]; then
+          if [[ ! "$file" =~ ^envs/dev/[a-z0-9]+(-[a-z0-9]+)*/values\.yaml$ ]]; then
             echo "::error::An image update may change only one values file in envs/dev."
             exit 1
           fi

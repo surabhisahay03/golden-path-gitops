@@ -23,11 +23,11 @@ spec:
               containerPort: {{ .Values.port }}
           readinessProbe:
             httpGet:
-              path: {{ .Values.healthPath }}
+              path: {{ .Values.healthPath | quote }}
               port: http
           livenessProbe:
             httpGet:
-              path: {{ .Values.healthPath }}
+              path: {{ .Values.healthPath | quote }}
               port: http
             initialDelaySeconds: 10
           {{- include "web-service.resources" . | nindent 10 }}
